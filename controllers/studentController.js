@@ -115,9 +115,33 @@ const updateStudent = async (req, res, next) => {
   }
 };
 
+// @desc    Delete a student by ID
+// @route   DELETE /api/students/:id
+const deleteStudent = async (req, res, next) => {
+  try {
+    const student = await Student.findByIdAndDelete(req.params.id);
+
+    if (!student) {
+      return res.status(404).json({
+        success: false,
+        message: 'Student not found',
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: 'Student deleted successfully',
+      data: student,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   createStudent,
   getAllStudents,
   getStudentById,
   updateStudent,
+  deleteStudent,
 };
