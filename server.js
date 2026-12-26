@@ -1,6 +1,7 @@
 const dotenv = require('dotenv');
 const express = require('express');
 const connectDB = require('./config/db');
+const studentRoutes = require('./routes/studentRoutes');
 
 // Load environment variables from .env into process.env
 dotenv.config();
@@ -17,6 +18,9 @@ app.get('/', (req, res) => {
     message: 'Student Management REST API is running',
   });
 });
+
+// Mount student CRUD routes
+app.use('/api/students', studentRoutes);
 
 const PORT = process.env.PORT || 5000;
 
