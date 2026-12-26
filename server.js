@@ -1,0 +1,26 @@
+const dotenv = require('dotenv');
+const express = require('express');
+
+// Load environment variables from .env into process.env
+dotenv.config();
+
+const app = express();
+
+// Built-in middleware to parse incoming JSON payloads into req.body
+app.use(express.json());
+
+// Health-check route to verify the server is alive
+app.get('/', (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: 'Student Management REST API is running',
+  });
+});
+
+const PORT = process.env.PORT || 5000;
+
+app.listen(PORT, () => {
+  console.log(
+    `Server running in ${process.env.NODE_ENV || 'development'} mode on port ${PORT}`
+  );
+});
