@@ -3,6 +3,7 @@ const {
   createStudent,
   getAllStudents,
   getStudentById,
+  updateStudent,
 } = require('../controllers/studentController');
 
 const router = express.Router();
@@ -15,5 +16,8 @@ router.get('/', getAllStudents);
 
 // GET /api/students/:id
 router.get('/:id', getStudentById);
+
+// PUT /api/students/:id
+router.put('/:id', updateStudent);
 
 module.exports = router;
