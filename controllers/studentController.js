@@ -1,4 +1,5 @@
 const Student = require('../models/Student');
+const { AppError } = require('../middleware/errorMiddleware');
 
 const ALLOWED_STUDENT_FIELDS = [
   'fullName',
@@ -21,6 +22,14 @@ const pickStudentFields = (body) => {
   }
 
   return data;
+};
+
+/** Ensure a queried student exists or forward a 404 error. */
+const ensureStudentFound = (student) => {
+  if (!student) {
+    throw new AppError('Student not found', 404);
+  }
+  return student;
 };
 
 // @desc    Create a new student
@@ -61,14 +70,7 @@ const getAllStudents = async (req, res, next) => {
 // @route   GET /api/students/:id
 const getStudentById = async (req, res, next) => {
   try {
-    const student = await Student.findById(req.params.id);
-
-    if (!student) {
-      return res.status(404).json({
-        success: false,
-        message: 'Student not found',
-      });
-    }
+    const student = ensureStudentFound(await Student.findById(req.params.id));
 
     res.status(200).json({
       success: true,
@@ -87,23 +89,18 @@ const updateStudent = async (req, res, next) => {
     const updates = pickStudentFields(req.body);
 
     if (Object.keys(updates).length === 0) {
-      return res.status(400).json({
-        success: false,
-        message: 'Please provide at least one valid student field to update',
-      });
+      throw new AppError(
+        'Please provide at least one valid student field to update',
+        400
+      );
     }
 
-    const student = await Student.findByIdAndUpdate(req.params.id, updates, {
-      returnDocument: 'after',
-      runValidators: true,
-    });
-
-    if (!student) {
-      return res.status(404).json({
-        success: false,
-        message: 'Student not found',
-      });
-    }
+    const student = ensureStudentFound(
+      await Student.findByIdAndUpdate(req.params.id, updates, {
+        returnDocument: 'after',
+        runValidators: true,
+      })
+    );
 
     res.status(200).json({
       success: true,
@@ -119,14 +116,9 @@ const updateStudent = async (req, res, next) => {
 // @route   DELETE /api/students/:id
 const deleteStudent = async (req, res, next) => {
   try {
-    const student = await Student.findByIdAndDelete(req.params.id);
-
-    if (!student) {
-      return res.status(404).json({
-        success: false,
-        message: 'Student not found',
-      });
-    }
+    const student = ensureStudentFound(
+      await Student.findByIdAndDelete(req.params.id)
+    );
 
     res.status(200).json({
       success: true,

@@ -2,6 +2,7 @@ const dotenv = require('dotenv');
 const express = require('express');
 const connectDB = require('./config/db');
 const studentRoutes = require('./routes/studentRoutes');
+const { notFound, errorHandler } = require('./middleware/errorMiddleware');
 
 // Load environment variables from .env into process.env
 dotenv.config();
@@ -21,6 +22,10 @@ app.get('/', (req, res) => {
 
 // Mount student CRUD routes
 app.use('/api/students', studentRoutes);
+
+// 404 handler and centralized error-handling middleware (must be registered last)
+app.use(notFound);
+app.use(errorHandler);
 
 const PORT = process.env.PORT || 5000;
 

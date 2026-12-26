@@ -6,22 +6,25 @@ const {
   updateStudent,
   deleteStudent,
 } = require('../controllers/studentController');
+const {
+  requireDbConnection,
+  validateObjectId,
+} = require('../middleware/errorMiddleware');
 
 const router = express.Router();
 
-// POST /api/students
-router.post('/', createStudent);
+// Ensure MongoDB is connected before handling student endpoints
+router.use(requireDbConnection);
 
-// GET /api/students
-router.get('/', getAllStudents);
+// POST /api/students & GET /api/students
+router.route('/').post(createStudent).get(getAllStudents);
 
-// GET /api/students/:id
-router.get('/:id', getStudentById);
-
-// PUT /api/students/:id
-router.put('/:id', updateStudent);
-
-// DELETE /api/students/:id
-router.delete('/:id', deleteStudent);
+// GET, PUT, DELETE /api/students/:id
+router
+  .route('/:id')
+  .all(validateObjectId)
+  .get(getStudentById)
+  .put(updateStudent)
+  .delete(deleteStudent);
 
 module.exports = router;
