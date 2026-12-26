@@ -9,8 +9,11 @@ dotenv.config();
 
 const app = express();
 
-// Built-in middleware to parse incoming JSON payloads into req.body
-app.use(express.json());
+// Remove X-Powered-By header to avoid exposing framework fingerprinting
+app.disable('x-powered-by');
+
+// Built-in middleware to parse incoming JSON payloads (capped at 100kb)
+app.use(express.json({ limit: '100kb' }));
 
 // Health-check route to verify the server is alive
 app.get('/', (req, res) => {

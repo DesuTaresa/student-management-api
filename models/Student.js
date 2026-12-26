@@ -40,6 +40,7 @@ const studentSchema = new mongoose.Schema(
     enrollmentDate: {
       type: Date,
       default: Date.now,
+      required: [true, 'Enrollment date cannot be empty'],
     },
   },
   {

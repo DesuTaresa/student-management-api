@@ -87,7 +87,9 @@ const errorHandler = (err, req, res, next) => {
     message = 'Database connection error. Please try again later.';
   }
 
-  if (statusCode >= 500 && process.env.NODE_ENV !== 'test') {
+  if (statusCode === 503 && process.env.NODE_ENV !== 'test') {
+    console.error(`Database unavailable: ${message}`);
+  } else if (statusCode >= 500 && process.env.NODE_ENV !== 'test') {
     console.error('Server error:', err);
   }
 
@@ -100,7 +102,7 @@ const errorHandler = (err, req, res, next) => {
     response.errors = errors;
   }
 
-  if (process.env.NODE_ENV === 'development' && statusCode >= 500) {
+  if (process.env.NODE_ENV === 'development' && statusCode === 500) {
     response.stack = err.stack;
   }
 
