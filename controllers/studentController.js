@@ -23,6 +23,24 @@ const createStudent = async (req, res, next) => {
   }
 };
 
+// @desc    Get all students
+// @route   GET /api/students
+const getAllStudents = async (req, res, next) => {
+  try {
+    const students = await Student.find().sort({ createdAt: -1 });
+
+    res.status(200).json({
+      success: true,
+      message: 'Students retrieved successfully',
+      count: students.length,
+      data: students,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   createStudent,
+  getAllStudents,
 };
